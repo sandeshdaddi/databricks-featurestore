@@ -1,0 +1,20 @@
+# CCB risk feature store demo (v2, synthetic data). Deploys two on-demand jobs: the feature engineering pipeline
+# and batch scoring with an audit trail.
+bundle:
+  name: ccb_risk_fe_demo_v2
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Catalog for the raw and feature tables
+    default: serverless_stable_sandesh_catalog
+  schema:
+    description: Schema for the raw and feature tables
+    default: ccb_risk
+
+targets:
+  dev:
+    mode: development
+    default: true

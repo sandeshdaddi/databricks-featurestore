@@ -1,0 +1,32 @@
+# On-demand batch scoring with an audit trail (initial / rescore / retroscore / reproduce).
+# No schedule. No cluster defined, so the notebook task runs on serverless compute.
+# run_type decides input_source inside the notebook; job_run_id is filled in by the job itself (not a parameter).
+resources:
+  jobs:
+    ccb_risk_score_batch_audit:
+      name: ccb_risk_score_batch_audit
+      description: Scores customers with fe.score_batch and appends to audit_risk_score and audit_scoring_runs.
+      max_concurrent_runs: 1   # one scoring run at a time, so source tables aren't scored by two runs at once
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${var.schema}
+        - name: model_name
+          default: ${var.catalog}.${var.schema}.ccb_risk_model
+        - name: model_version
+          default: ""          # required: the exact version number to score with
+        - name: snapshot_date
+          default: "2026-11-30"
+        - name: run_type
+          default: initial     # initial | rescore | retroscore | reproduce
+        - name: parent_run_id
+          default: ""          # required for rescore / retroscore / reproduce
+        - name: reason
+          default: ""
+      tasks:
+        - task_key: score_batch_audit
+          notebook_task:
+            notebook_path: ../src/04_score_batch_audit.ipynb
+            base_parameters:
+              job_run_id: "{{job.run_id}}"   # the id of this job run, recorded in audit_scoring_runs

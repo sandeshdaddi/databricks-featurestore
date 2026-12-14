@@ -1,0 +1,17 @@
+# On-demand feature engineering pipeline: rerun after raw data changes to refresh the feature tables.
+# No schedule. No cluster defined, so the notebook task runs on serverless compute.
+resources:
+  jobs:
+    ccb_risk_feature_pipeline:
+      name: ccb_risk_feature_pipeline
+      description: Rebuilds customer_features and collections_status from the raw tables; writes only changed rows.
+      max_concurrent_runs: 1
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${var.schema}
+      tasks:
+        - task_key: build_features
+          notebook_task:
+            notebook_path: ../src/02_feature_pipeline.ipynb
